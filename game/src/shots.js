@@ -74,7 +74,10 @@ export function setupShot(name, seed = 1) {
   // alongside and ahead, item boxes coming up, LAP 2/3 and POS 3/8.
   const s = createRace({ seed, trackIndex: 0, raceMode: "gp" });
   const len = s.track.length;
-  const base = len * 1.295; // lap 2, item row at 0.34 just ahead
+  // Lap 2 inside the shortcut zone (0.52-0.66): orange CUT strip alongside
+  // on the right, item row at 0.58 just ahead.
+  const base = len * 1.55;
+  s.coverBanner = true;
   const p = pose(s, base, 0.18, 7900);
   p.lap = 2; p.bestLap = 34.56; p.item = "pepper";
   p.drifting = true; p.driftDir = 1; p.driftCharge = 1.85; p.boostT = 1.1; p.steerVis = 0.85;

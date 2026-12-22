@@ -113,10 +113,18 @@ export function drawHud(ctx, state, t) {
     ctx.beginPath(); ctx.roundRect(522, 58, 236, 66, 12); ctx.fill();
     ctx.fillStyle = ["gull", "bell", "star"].includes(item.id) ? "rgba(20,30,45,0.9)" : "rgba(255,255,255,0.92)";
     ctx.beginPath(); ctx.arc(566, 91, 27, 0, 7); ctx.fill();
-    drawItemIcon(ctx, item.id, 566, 91, 48);
+    drawItemIcon(ctx, item.id, 562, 91, 46);
     const dark = ["gull", "bell", "star"].includes(item.id);
-    text(ctx, `${item.name}${p.charges > 1 ? " ×" + p.charges : ""}`, 668, 92,
-      item.name.length > 12 ? 24 : 28, dark ? "#15181d" : "#ffffff", "center", 900);
+    // Label sits clear of the icon disc (right edge x=589): left-aligned at
+    // x=600 and shrunk to fit the slot, so the first letter is never covered.
+    const label = `${item.name}${p.charges > 1 ? " ×" + p.charges : ""}`;
+    let labelSize = 27;
+    ctx.font = `900 ${labelSize}px ${FONT}`;
+    while (labelSize > 17 && ctx.measureText(label).width > 148) {
+      labelSize -= 1;
+      ctx.font = `900 ${labelSize}px ${FONT}`;
+    }
+    text(ctx, label, 600, 92, labelSize, dark ? "#15181d" : "#ffffff", "left", 900);
   } else {
     text(ctx, "— empty —", 640, 92, 28, "rgba(255,255,255,0.55)", "center");
   }
@@ -136,6 +144,16 @@ export function drawHud(ctx, state, t) {
     ctx.beginPath(); ctx.roundRect(W - 216, y - 9, 18, 18, 5); ctx.fill();
     text(ctx, `${i + 1} ${r.name}`, W - 190, y, 20, r.isPlayer ? "#ffd23f" : "#ffffff", "left", r.isPlayer ? 900 : 700);
   });
+  // Title banner for the cover shot: below the item slot, clear of the karts.
+  if (state.coverBanner) {
+    panel(ctx, 414, 146, 452, 62, "rgba(8,14,24,0.82)");
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) {
+      ctx.fillStyle = (c + r) % 2 ? "#15181d" : "#ffffff";
+      ctx.fillRect(428 + c * 15, 155 + r * 15, 15, 15);
+      ctx.fillRect(807 + c * 15, 155 + r * 15, 15, 15);
+    }
+    text(ctx, "TIDEPOOL GP", W / 2, 178, 47, "#ffd23f", "center", 900);
+  }
   // Drift meter above the player kart.
   if (p.drifting || p.driftCharge > 0) {
     const bw = 260, bx = 30, by = H - 64;
